@@ -113,6 +113,23 @@ def trim_boilerplate(text):
     return text[:cut].strip() or text.strip()
 
 
+OTHER_AREA_STEMS = ("ніжин", "прилук", "прилуц", "корюківк", "корюківськ", "новгород-сівер",
+                    "бахмач", "менськ", "борзн", "ічн", "городн", "сновськ", "семенівк")
+
+
+def other_districts_only(text):
+    """True, якщо пост стосується інших районів області і в ньому немає Чернігова.
+    Пости про всю область (без районів) та про "усі райони" - не відсіюються."""
+    t = text.lower()
+    t = re.sub(r"чернігівобленерг\w*|чернігівщин\w*", " ", t)
+    has_chn = bool(re.search(r"(?<!\w)чернігів(?:а|у|і|ом)?(?![\w-])|чернігівськ\w*\s+район", t))
+    if has_chn:
+        return False
+    if re.search(r"(?:усі|всі|усіх|всіх|всього)\s+район", t):
+        return False
+    return bool(re.search(r"район", t)) or any(st in t for st in OTHER_AREA_STEMS)
+
+
 def classify(post):
     """-> (kind, digest, relevant_text)
     kind: queue_text | image | general
@@ -125,8 +142,8 @@ def classify(post):
     )
     queue_lines = [l for l in lines if ANY_QUEUE_RE.search(l) and "черг" in l.lower()]
     if mine or len(mentions) >= 2 or queue_lines:
-        if not mine:
-            return "queue_text", h(""), ""  # пост про інші черги
+        if not mine or other_districts_only(text):
+            return "queue_text", h(""), ""  # пост про інші черги або про інші райони
         title = clean_line(lines[0]) if lines and not MY_QUEUE_RE.search(lines[0]) else ""
         rel = (title + "\n" if title else "") + "\n".join(clean_line(l) for l in mine)
         return "queue_text", h(rel), rel
