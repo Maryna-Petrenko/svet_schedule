@@ -287,7 +287,7 @@ def save_state(seen, q, fails=None):
 
 
 # ---------- Обробка одного поста ----------
-MAX_FAILS = 3  # стільки запусків чекаємо, якщо Gemini тимчасово недоступний
+MAX_FAILS = 6  # стільки запусків чекаємо, якщо Gemini тимчасово недоступний
 
 
 def process(post, kind, rel, updated, qstate, fails):
