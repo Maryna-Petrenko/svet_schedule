@@ -2,8 +2,8 @@ name: outage-watch
 
 on:
   schedule:
-    - cron: "3,13,23,33,43,53 * * * *"   # кожні ~10 хв, зі зсувом від "круглих" хвилин (GitHub може запізнюватись на кілька хвилин)
-  workflow_dispatch:          # ручний запуск кнопкою
+    - cron: "3-58/5 * * * *"   # кожні ~5 хв (резервний розклад; основний запуск - cron-job.org)
+  workflow_dispatch:          # ручний запуск і запуск з cron-job.org
 
 permissions:
   contents: write
